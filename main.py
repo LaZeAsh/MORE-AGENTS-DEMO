@@ -20,6 +20,8 @@ class Cart:
 def can_checkout(user: User, cart: Cart) -> bool:
     if not user.is_logged_in:
         return False
+    if not user.email_verified:
+        return False
     if user.is_blocked:
         return False
     if cart.subtotal <= 0 or len(cart.items) == 0:
