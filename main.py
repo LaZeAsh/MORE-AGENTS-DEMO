@@ -17,16 +17,25 @@ class Cart:
     coupon: str | None = None
 
 
-def can_checkout(user: User, cart: Cart) -> bool:
+def checkout_errors(user: User, cart: Cart) -> list[str]:
+    errors = []
+
     if not user.is_logged_in:
-        return False
+        errors.append("User must be logged in")
     if not user.email_verified:
-        return False
+        errors.append("User email must be verified")
     if user.is_blocked:
-        return False
-    if cart.subtotal <= 0 or len(cart.items) == 0:
-        return False
-    return True
+        errors.append("User is blocked")
+    if cart.subtotal <= 0:
+        errors.append("Cart must be positive")
+    if len(cart.items) == 0:
+        errors.append("Cart must contain items")
+
+    return errors
+
+
+def can_checkout(user: User, cart: Cart) -> bool:
+    return len(checkout_errors(user, cart)) == 0
 
 
 def calculate_discount(user: User, cart: Cart) -> float:
